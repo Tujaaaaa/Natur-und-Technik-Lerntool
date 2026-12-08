@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kräfte-Labor · NaTech 8 · Kapitel 5</title>
+<style>
+:root{
+  --ink:#111; --paper:#fff; --muted:#555;
+  --ok:#1f9d55; --okbg:#dcf5e5; --bad:#d63a2b; --badbg:#fde3df; --midbg:#fff1c7;
+  --c51:#FAD900; --c52:#A6CD02; --c53:#35C4CA; --c54:#FFA300; --c55:#00A7EB; --c56:#FF7EB9; --c57:#C9A0FF; --c58:#FFD84D; --c59:#7ED957;
+  --push:#ff7a00; --fric:#d63a2b; --grav:#1b6fd6; --norm:#1f9d55; --res:#b02bd6;
+  --head:"Arial Black","Avenir Next","Helvetica Neue",Arial,system-ui,sans-serif;
+  --body:-apple-system,"Segoe UI",Helvetica,Arial,system-ui,sans-serif;
+  --cc:var(--c51);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--ink);background:var(--cc);transition:background .3s;
+  background-image:radial-gradient(rgba(0,0,0,.13) 1.2px,transparent 1.3px);background-size:9px 9px;min-height:100vh;font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 14px 70px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.logo{font-family:var(--head);font-weight:900;font-size:26px;line-height:1.05;background:var(--paper);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:8px 14px;transform:rotate(-1.5deg);text-decoration:none;color:inherit}
+.logo small{display:block;font-family:var(--body);font-weight:700;font-size:13px}
+.spacer{flex:1}
+.panel{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:18px;margin-bottom:18px}
+h1{font-family:var(--head);font-weight:900;font-size:28px;margin:0 0 6px;line-height:1.15}
+h2{font-family:var(--head);font-weight:900;font-size:21px;margin:0 0 10px}
+h3{font-family:var(--head);font-weight:900;font-size:17px;margin:16px 0 8px}
+.btn{border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);padding:10px 16px;min-height:46px;font-weight:700;border-radius:0;transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.small{padding:6px 10px;min-height:38px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ok{background:var(--okbg);border-color:var(--ok)} .btn.no{background:var(--badbg);border-color:var(--bad)}
+.btn.on{background:var(--ink);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.hint{font-size:15px;color:var(--muted)}
+.tag{display:inline-block;border:2px solid var(--ink);padding:1px 7px;font-size:13px;font-weight:800;margin-right:6px;background:var(--cc)}
+.goal{background:#fffef0;border:2.5px dashed var(--ink);padding:10px 12px;margin:10px 0 0;font-size:15.5px}
+.goal strong{font-family:var(--head)}
+.ref{font-size:14px;color:var(--muted);margin-top:6px}
+.hidden{display:none!important}
+.feedback{border:3px solid var(--ink);padding:10px 12px;margin-top:12px}
+.feedback.good{background:var(--okbg)} .feedback.badf{background:var(--badbg)} .feedback.info{background:#eef9ff}
+/* Kapitelkacheln */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:14px;text-align:left;min-height:118px;display:flex;flex-direction:column;gap:4px;position:relative}
+.tile .n{font-family:var(--head);font-size:30px;line-height:1}
+.tile .t{font-family:var(--head);font-size:16px;line-height:1.2}
+.tile .d{font-size:14px}
+.tile .done{position:absolute;right:8px;top:6px;font-size:22px}
+nav.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav.sub button{border:2.5px solid var(--ink);padding:6px 10px;min-height:42px;font-weight:800;background:#fff}
+nav.sub button[aria-current="true"]{background:var(--ink);color:#fff}
+/* Regler */
+.ctrl{margin:10px 0}
+.ctrl label{display:block;font-weight:700;font-size:15.5px}
+.ctrl output{font-family:ui-monospace,Menlo,monospace;font-weight:800;float:right}
+input[type=range]{width:100%;height:36px;accent-color:#111}
+select{border:3px solid var(--ink);padding:8px;min-height:46px;background:#fff;width:100%}
+input[type=number],input[type=text]{border:3px solid var(--ink);padding:8px;min-height:46px;width:100%;background:#fffef5}
+.stage{border:3px solid var(--ink);background:#f7fbff;width:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.big{font-family:var(--head);font-size:26px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:16px}
+.kv b{font-family:ui-monospace,Menlo,monospace}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:18px;height:5px;margin-right:5px;vertical-align:middle;background:var(--c)}
+/* Quizkarten */
+.qbox{border:3px solid var(--ink);padding:14px;background:#fff}
+.qtext{font-size:19px;font-weight:700;margin-bottom:10px}
+.qemo{font-size:42px;line-height:1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.score{font-family:var(--head)}
+table.t{border-collapse:collapse;width:100%;font-size:15.5px}
+table.t th,table.t td{border:2px solid var(--ink);padding:6px 8px;text-align:left}
+table.t th{background:var(--ink);color:#fff}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;background:#fffef5;border:3px dashed var(--ink);padding:10px;word-break:break-all;user-select:all;-webkit-user-select:all}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;font-weight:700;z-index:9;max-width:90vw;text-align:center}
+sub{font-size:.72em}
+@media (max-width:760px){ .grid2{grid-template-columns:1fr} .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} .opts{grid-template-columns:1fr} h1{font-size:23px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#start">Kräfte-Labor<small>NaTech 8 · Kap. 5 · Kräfte, Arbeit und Leistung</small></a>
+    <div class="spacer"></div>
+    <button class="btn small" onclick="go('stand')">💾 Speicherstand</button>
+  </header>
+  <nav class="sub" id="subnav"></nav>
+  <main id="main"></main>
+</div>
+
+<script>
+"use strict";
+/* ============ GRUNDGERÜST ============ */
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},html)=>{ const e=document.createElement(tag); for(const[k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v);} if(html!=null) e.innerHTML=html; return e; };
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const f1=x=>(Math.round(x*10)/10).toLocaleString("de-CH");
+const f0=x=>Math.round(x).toLocaleString("de-CH");
+const NS="http://www.w3.org/2000/svg";
+const sv=(tag,attrs={},parent)=>{ const e=document.createElementNS(NS,tag); for(const[k,v] of Object.entries(attrs)) e.setAttribute(k,v); if(parent) parent.appendChild(e); return e; };
+function toast(m){ const t=el("div",{class:"toast",role:"status"},esc(m)); document.body.appendChild(t); setTimeout(()=>t.remove(),2300); }
+let anim=null; function stopAnim(){ if(anim){ cancelAnimationFrame(anim); anim=null; } }
+
+/* Pfeil in SVG zeichnen */
+function arrow(g,x1,y1,x2,y2,color,label,opts={}){
+  const len=Math.hypot(x2-x1,y2-y1); if(len<2) return;
+  const w=opts.w||5, h=Math.min(16,len*.6), ang=Math.atan2(y2-y1,x2-x1);
+  const bx=x2-h*Math.cos(ang), by=y2-h*Math.sin(ang);
+  sv("line",{x1,y1,x2:bx,y2:by,stroke:color,"stroke-width":w,"stroke-linecap":"round"},g);
+  const p=[[x2,y2],[bx+h*.55*Math.sin(ang),by-h*.55*Math.cos(ang)],[bx-h*.55*Math.sin(ang),by+h*.55*Math.cos(ang)]];
+  sv("polygon",{points:p.map(q=>q.join(",")).join(" "),fill:color},g);
+  if(label){ const t=sv("text",{x:(opts.lx!=null?opts.lx:(x1+x2)/2), y:(opts.ly!=null?opts.ly:(y1+y2)/2-10),"text-anchor":"middle","font-size":opts.fs||15,"font-weight":800,fill:color,"paint-order":"stroke",stroke:"#fff","stroke-width":4},g); t.innerHTML=label; }
+}
+
+/* ============ ZUSTAND / SPEICHERN ============ */
+const KEY="kraeftelabor-k5-v1";
+const PARTS=["5.1","5.2","5.3","5.4","5.5","5.6","5.7a","5.7b","5.7c","5.8","5.9"];
+let S=(()=>{ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.v===1) return Object.assign({v:1,best:{},rang:[]},s);}catch(e){} return {v:1,best:{},rang:[]}; })();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function setBest(id,score,max){ const p=Math.round(100*score/max); if(!(S.best[id]>=p)){ S.best[id]=p; save(); } }
+
+/* ============ KAPITEL ============ */
+const CH=[
+ {id:"5.1",t:"Kräfte und ihre Wirkungen",c:"--c51",icon:"⚽",d:"Verformung oder Bewegungsänderung?",
+  goal:"Du erkennst, dass Kräfte Körper verformen oder ihre Bewegung ändern (schneller, langsamer, andere Richtung), und du erkennst, welche Körper aufeinander Kraft ausüben.",ref:"Grundlagenbuch S. 92–93 · AM 5.1"},
+ {id:"5.2",t:"Die Gewichtskraft",c:"--c52",icon:"🪐",d:"Planetenwaage: Masse bleibt, Gewichtskraft ändert",
+  goal:"Du lernst, was die Gewichtskraft ist, wie sie wirkt und wie Gewichtskraft und Masse zusammenhängen.",ref:"Grundlagenbuch S. 94–95 · AM 5.2, 5.3 · OM 5.1, 5.2"},
+ {id:"5.3",t:"Reibungskräfte",c:"--c53",icon:"📦",d:"Kiste schieben: Haft-, Gleit- und Rollreibung",
+  goal:"Du unterscheidest Haft-, Gleit- und Rollreibungskraft, findest sie im Alltag und weisst, wann Reibung stört oder hilft.",ref:"Grundlagenbuch S. 96–97 · AM 5.4, 5.5 · OM 5.5, 5.6"},
+ {id:"5.4",t:"Wie Kräfte wirken",c:"--c54",icon:"🪢",d:"Seilziehen mit Kraftpfeilen",
+  goal:"Du stellst Kräfte mit Kraftpfeilen dar (Angriffspunkt, Richtung, Grösse) und berechnest die Gesamtkraft durch Addieren und Subtrahieren.",ref:"Grundlagenbuch S. 98–100 · AM 5.6–5.8 · OM 5.7–5.9"},
+ {id:"5.5",t:"Kräfte lassen sich zerlegen",c:"--c55",icon:"🛷",d:"Kräfteparallelogramm zum Ziehen",
+  goal:"Du zerlegst eine Kraft in Komponenten und konstruierst mit dem Kräfteparallelogramm die Gesamtkraft zweier Kräfte.",ref:"Grundlagenbuch S. 101–103 · AM 5.9 · OM 5.10"},
+ {id:"5.6",t:"Kraft und Gegenkraft",c:"--c56",icon:"🛹",d:"Rollbrett-Versuch: Wer bewegt sich wie weit?",
+  goal:"Du erklärst, dass Kräfte immer paarweise auftreten: gleich gross, entgegengesetzt und an zwei verschiedenen Körpern.",ref:"Grundlagenbuch S. 104–105"},
+ {id:"5.7",t:"Kraft sparen",c:"--c57",icon:"🏗️",d:"Schiefe Ebene, Hebel und Flaschenzug",
+  goal:"Du lernst die schiefe Ebene, den Hebel und den Flaschenzug kennen und erklärst, wie sie Kraft sparen – und was man dafür «bezahlt».",ref:"Grundlagenbuch S. 106–109 · AM 5.10–5.12 · OM 5.12–5.14"},
+ {id:"5.8",t:"Energie und Arbeit",c:"--c58",icon:"🏋️",d:"Arbeit oder keine Arbeit?",
+  goal:"Du lernst, was in der Physik unter Arbeit verstanden wird, unterscheidest Hub-, Beschleunigungs- und Spannarbeit und berechnest W = F · s.",ref:"Grundlagenbuch S. 110–113 · AM 5.13, 5.14"},
+ {id:"5.9",t:"Leistung",c:"--c59",icon:"⏱️",d:"Treppensteigen: Wie viele Watt schaffst du?",
+  goal:"Du berechnest die Leistung P = W / t und vergleichst typische Leistungen.",ref:"Grundlagenbuch S. 114–115 · AM 5.15"}
+];
+const MODS={};
+
+/* ============ NAVIGATION ============ */
+function go(id){ location.hash=id; }
+window.addEventListener("hashchange",route);
+function route(){
+  stopAnim(); const id=decodeURIComponent(location.hash.slice(1))||"start";
+  const ch=CH.find(c=>c.id===id);
+  document.documentElement.style.setProperty("--cc", ch?`var(${ch.c})`:"var(--c51)");
+  const nav=$("#subnav"); nav.innerHTML="";
+  nav.appendChild(el("button",{"aria-current":id==="start"?"true":"false",onclick:()=>go("start")},"Übersicht"));
+  CH.forEach(c=>nav.appendChild(el("button",{"aria-current":c.id===id?"true":"false",style:`border-bottom:6px solid var(${c.c})`,onclick:()=>go(c.id)},c.id)));
+  const m=$("#main"); m.innerHTML="";
+  if(id==="stand") return renderStand(m);
+  if(!ch) return renderStart(m);
+  const head=el("div",{class:"panel"},`<span class="tag">${ch.id}</span><h1>${ch.icon} ${esc(ch.t)}</h1><div class="goal"><strong>Lernziel:</strong> ${esc(ch.goal)}</div><div class="ref">📘 ${esc(ch.ref)}</div>`);
+  m.appendChild(head); MODS[ch.id](m);
+  const i=CH.indexOf(ch);
+  const foot=el("div",{class:"row",style:"justify-content:space-between"});
+  foot.appendChild(i>0?el("button",{class:"btn",onclick:()=>go(CH[i-1].id)},"← "+CH[i-1].id):el("span"));
+  foot.appendChild(i<CH.length-1?el("button",{class:"btn",onclick:()=>go(CH[i+1].id)},CH[i+1].id+" →"):el("span"));
+  m.appendChild(foot); window.scrollTo(0,0);
+}
+function renderStart(m){
+  const p=el("div",{class:"panel"},`<h1>Willkommen im Kräfte-Labor!</h1><p>Wähle ein Unterkapitel. In jedem Teil kannst du ausprobieren, beobachten und dich am Schluss mit einem kurzen Check testen.</p>`);
+  const tiles=el("div",{class:"tiles"});
+  CH.forEach(c=>{ const best=bestOf(c.id); tiles.appendChild(el("button",{class:"tile",style:`background:var(${c.c})`,onclick:()=>go(c.id)},
+    `${best!=null?`<span class="done" title="Bester Check">${best>=80?"⭐":"✔︎"}</span>`:""}<span class="n">${c.id}</span><span class="t">${c.icon} ${esc(c.t)}</span><span class="d">${esc(c.d)}</span>`)); });
+  p.appendChild(tiles); m.appendChild(p);
+}
+function bestOf(id){ const ks=Object.keys(S.best).filter(k=>k.startsWith(id)); if(!ks.length) return null; return Math.max(...ks.map(k=>S.best[k])); }
+
+/* ============ QUIZ-BAUSTEIN ============
+   items: [{q, emo?, opts:[...], ok:index|[indices], why}] */
+function quiz(container,id,title,items,{multi=false,max=items.length}={}){
+  const box=el("div",{class:"panel"}); container.appendChild(box);
+  let order=shuffle(items).slice(0,max), k=0, score=0;
+  box.appendChild(el("h2",{},title));
+  const sc=el("div",{class:"score",style:"margin-bottom:8px"}); box.appendChild(sc);
+  const q=el("div",{class:"qbox"}); box.appendChild(q);
+  const show=()=>{
+    sc.textContent=`Frage ${Math.min(k+1,order.length)} von ${order.length} · ${score} Punkte`;
+    q.innerHTML="";
+    if(k>=order.length){ setBest(id,score,order.length);
+      q.innerHTML=`<div class="big">${score} / ${order.length} richtig ${score===order.length?"🎉":""}</div><p>${score>=order.length*.8?"Stark! Du hast das Unterkapitel im Griff.":"Schau dir die Erklärungen nochmals an und versuch es erneut."}</p>`;
+      q.appendChild(el("button",{class:"btn primary",onclick:()=>{order=shuffle(items).slice(0,max);k=0;score=0;show();}},"Nochmals ↻")); return; }
+    const it=order[k]; const okSet=new Set([].concat(it.ok));
+    q.appendChild(el("div",{},(it.emo?`<div class="qemo">${it.emo}</div>`:"")+`<div class="qtext">${it.q}</div>`));
+    if(multi||it.multi) q.appendChild(el("div",{class:"hint",style:"margin:-4px 0 8px"},"Mehrere Antworten können richtig sein. Wähle alle passenden und tippe auf «Prüfen»."));
+    const opts=el("div",{class:"opts"}); q.appendChild(opts);
+    const chosen=new Set(); let locked=false, firstTry=true;
+    const finish=good=>{ locked=true; if(good&&firstTry) score++;
+      [...opts.children].forEach((b,j)=>{ b.disabled=true; if(okSet.has(j)) b.classList.add("ok"); });
+      q.appendChild(el("div",{class:"feedback "+(good&&firstTry?"good":"badf")},`<strong>${good&&firstTry?"Richtig!":"Lösung:"}</strong> ${it.why}`));
+      q.appendChild(el("div",{style:"margin-top:10px"})).appendChild(el("button",{class:"btn primary",onclick:()=>{k++;show();}},"Weiter →"));
+      sc.textContent=`Frage ${k+1} von ${order.length} · ${score} Punkte`; };
+    it.opts.forEach((o,j)=>opts.appendChild(el("button",{class:"btn",onclick:e=>{
+      if(locked) return; const b=e.currentTarget;
+      if(multi||it.multi){ chosen.has(j)?chosen.delete(j):chosen.add(j); b.classList.toggle("on"); }
+      else { if(okSet.has(j)) finish(true); else { b.classList.add("no"); firstTry=false; b.disabled=true; if([...opts.children].filter(x=>!x.disabled).length===okSet.size) finish(false); } }
+    }},o)));
+    if(multi||it.multi) q.appendChild(el("div",{style:"margin-top:10px"})).appendChild(el("button",{class:"btn primary",onclick:e=>{ if(locked) return; e.currentTarget.parentNode.remove();
+      const good=chosen.size===okSet.size&&[...chosen].every(j=>okSet.has(j)); [...opts.children].forEach(b=>b.classList.remove("on"));
+      [...chosen].forEach(j=>{ if(!okSet.has(j)) opts.children[j].classList.add("no"); }); finish(good); }},"Prüfen"));
+  };
+  show();
+}
+
+/* ============ 5.1 KRÄFTE UND IHRE WIRKUNGEN ============ */
+MODS["5.1"]=m=>{
+  const p=el("div",{class:"panel"},`<h2>Was bewirkt die Kraft?</h2><p>Kräfte erkennst du nur an ihren <strong>Wirkungen</strong>: Ein Körper wird <strong>verformt</strong> oder seine <strong>Bewegung ändert sich</strong> – er wird schneller, langsamer oder ändert die Richtung. Oft passiert beides gleichzeitig. Und: Eine Kraft kommt nie allein vor – es wirken immer zwei Körper aufeinander.</p>`);
+  m.appendChild(p);
+  const W=["verformt","schneller","langsamer","Richtung ändert sich"];
+  quiz(m,"5.1","Check: Welche Wirkungen erkennst du?",[
+    {emo:"⚽🦶",q:"Ein Fussball wird gekickt.",opts:W,ok:[0,1],multi:true,why:"Der Ball wird kurz eingedrückt (verformt) und wird schneller. Fuss und Ball üben aufeinander Kraft aus."},
+    {emo:"🧤⚽",q:"Die Torhüterin fängt den Ball.",opts:W,ok:[0,2],multi:true,why:"Der Ball wird abgebremst und dabei verformt. Handschuh und Ball üben aufeinander Kraft aus."},
+    {emo:"🟠✋",q:"Du drückst einen Klumpen Knete flach.",opts:W,ok:[0],multi:true,why:"Die Knete bleibt verformt (plastische Verformung). Hand und Knete üben aufeinander Kraft aus."},
+    {emo:"🚲🛑",q:"Ein Velo bremst vor dem Rotlicht.",opts:W,ok:[2],multi:true,why:"Das Velo wird langsamer. Bremse und Felge bzw. Reifen und Strasse üben aufeinander Kraft aus."},
+    {emo:"🎱",q:"Eine Billardkugel prallt an der Bande ab und rollt in eine andere Richtung.",opts:W,ok:[0,3],multi:true,why:"Die Richtung ändert sich. Kugel und Bande werden beim Aufprall ganz leicht verformt – das sieht man nur in Zeitlupe."},
+    {emo:"🎯🏹",q:"Eine Bogenschützin spannt die Sehne.",opts:W,ok:[0],multi:true,why:"Bogen und Sehne werden verformt (gespannt). Finger und Sehne üben aufeinander Kraft aus."},
+    {emo:"🛒",q:"Du stösst einen stehenden Einkaufswagen an.",opts:W,ok:[1],multi:true,why:"Der Wagen wird schneller (beschleunigt). Deine Hände und der Griff üben aufeinander Kraft aus."},
+    {emo:"🪀🌍",q:"Ein Ball fliegt schräg nach oben und kommt im Bogen wieder herunter.",opts:W,ok:[2,3],multi:true,why:"Die Gewichtskraft macht den Ball zuerst langsamer und ändert seine Richtung. (Danach wird er beim Fallen wieder schneller.)"},
+    {emo:"🛝",q:"Auf der Schaukel stösst dich jemand an.",opts:W,ok:[1],multi:true,why:"Du wirst schneller. Die Hände der anderen Person und dein Rücken üben aufeinander Kraft aus."},
+    {emo:"🚗💥",q:"Ein Auto fährt beim Crashtest gegen eine Wand.",opts:W,ok:[0,2],multi:true,why:"Das Auto wird stark abgebremst und verformt (Knautschzone)."}
+  ],{max:8});
+  quiz(m,"5.1b","Check: Wer übt auf wen Kraft aus?",[
+    {q:"Beim Kicken übt der Fuss eine Kraft auf den Ball aus. Was gilt gleichzeitig?",opts:["Der Ball übt keine Kraft aus.","Der Ball übt auch eine Kraft auf den Fuss aus.","Nur die Erde übt eine Kraft aus.","Der Fuss übt auf sich selbst Kraft aus."],ok:1,why:"Eine Kraft kommt nie allein vor: Der Ball übt auch eine Kraft auf den Fuss aus – du spürst sie, der Fuss wird leicht abgebremst."},
+    {q:"Ein Nussknacker knackt eine Nuss. Welche Körper üben aufeinander Kraft aus?",opts:["Nussknacker und Nuss","nur die Hand","nur die Nuss","Luft und Nuss"],ok:0,why:"Nussknacker und Nuss üben aufeinander Kraft aus (und natürlich auch Hand und Nussknacker)."},
+    {q:"Woran erkennst du, dass eine Kraft wirkt?",opts:["an der Farbe des Körpers","an Verformung oder Bewegungsänderung","an der Temperatur","man kann es nie erkennen"],ok:1,why:"Kräfte selbst sieht man nicht – nur ihre Wirkungen: Verformung oder Bewegungsänderung."}
+  ]);
+};
+
+/* ============ 5.2 GEWICHTSKRAFT ============ */
+MODS["5.2"]=m=>{
+  const PL=[["Mond",1.7],["Merkur",3.7],["Mars",3.7],["Venus",8.9],["Erde",10],["Uranus",8.7],["Saturn",10.4],["Neptun",11.2],["Jupiter",24.8]];
+  const OB=[["🍫 Tafel Schokolade",0.1],["🎒 Schulsack",5],["🚲 Velo",12],["🧑 Schülerin",50],["🧑‍🚀 Astronaut mit Anzug",120]];
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Planetenwaage</h2><p class="hint">Wähle einen Gegenstand und einen Himmelskörper. Beobachte: Was ändert sich – und was bleibt gleich?</p>`;
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const svg=sv("svg",{viewBox:"0 0 420 330",class:"stage"}); g.appendChild(svg);
+  const side=el("div"); g.appendChild(side);
+  side.innerHTML=`<div class="ctrl"><label for="ob">Gegenstand</label><select id="ob">${OB.map((o,i)=>`<option value="${i}">${o[0]} (${f1(o[1])} kg)</option>`).join("")}</select></div>
+  <div class="ctrl"><label for="pl">Himmelskörper</label><select id="pl">${PL.map((o,i)=>`<option value="${i}" ${o[0]==="Erde"?"selected":""}>${o[0]}</option>`).join("")}</select></div>
+  <div class="kv" style="margin-top:12px"><span>Masse m:</span><b id="om"></b><span>Ortsfaktor g:</span><b id="og"></b><span>Gewichtskraft F<sub>G</sub>:</span><b id="of" style="font-size:22px"></b></div>
+  <div class="feedback info" id="oinfo"></div>`;
+  const upd=()=>{
+    const o=OB[$("#ob").value], pl=PL[$("#pl").value], m_=o[1], gg=pl[1], F=m_*gg;
+    $("#om").textContent=f1(m_)+" kg  (bleibt gleich!)"; $("#og").textContent=f1(gg)+" N/kg"; $("#of").textContent=(F<10?f1(F):f0(F))+" N";
+    $("#oinfo").innerHTML=`F<sub>G</sub> = m · g = ${f1(m_)} kg · ${f1(gg)} N/kg = <strong>${F<10?f1(F):f0(F)} N</strong>. ${pl[0]==="Erde"?"Auf der Erde gilt: 100 g ≈ 1 N.":`Auf der Erde wären es ${f1(m_*10)} N.`}`;
+    svg.innerHTML="";
+    // Planet
+    const colors={Mond:"#c9c9c9",Merkur:"#a9a29a",Mars:"#d5683c",Venus:"#e9c27a",Erde:"#4ba3e3",Uranus:"#9fe3ea",Saturn:"#e3c38a",Neptun:"#3f6fe0",Jupiter:"#d9a06b"};
+    sv("ellipse",{cx:210,cy:400,rx:300,ry:110,fill:colors[pl[0]],stroke:"#111","stroke-width":3},svg);
+    const lab=sv("text",{x:210,y:318,"text-anchor":"middle","font-size":18,"font-weight":900},svg); lab.textContent=pl[0];
+    // Kraftmesser: Länge proportional zur Gewichtskraft (logarithmisch begrenzt)
+    const maxF=120*24.8, ext=Math.max(4,130*Math.log10(1+F)/Math.log10(1+maxF));
+    sv("rect",{x:188,y:20,width:44,height:22,fill:"#ddd",stroke:"#111","stroke-width":3},svg);
+    sv("rect",{x:200,y:42,width:20,height:60,fill:"#e8383d",stroke:"#111","stroke-width":2.5},svg);
+    // Feder
+    let d=`M210 102`; const turns=10; for(let i=1;i<=turns;i++){ d+=` L${i%2?222:198} ${102+ext*i/turns}`; } sv("path",{d,fill:"none",stroke:"#555","stroke-width":2.5},svg);
+    sv("line",{x1:210,y1:102+ext,x2:210,y2:120+ext,stroke:"#555","stroke-width":2.5},svg);
+    const ty=120+ext; sv("rect",{x:178,y:ty,width:64,height:44,rx:6,fill:"#fff",stroke:"#111","stroke-width":3},svg);
+    const ot=sv("text",{x:210,y:ty+31,"text-anchor":"middle","font-size":24},svg); ot.textContent=o[0].split(" ")[0];
+    arrow(svg,250,ty+22,250,ty+22+Math.min(90,10+ext*.45),"var(--grav)","F<tspan dy='4' font-size='11'>G</tspan>",{lx:280,ly:ty+60});
+    const sc=sv("text",{x:236,y:72,"font-size":13,"font-weight":800},svg); sc.textContent=(F<10?f1(F):f0(F))+" N";
+  };
+  side.querySelectorAll("select").forEach(s=>s.onchange=upd); upd();
+  quiz(m,"5.2","Check: Masse oder Gewichtskraft?",[
+    {q:"«Ich wiege 50 kg.» – Welche Grösse ist hier eigentlich gemeint?",opts:["die Masse","die Gewichtskraft","die Leistung","die Reibung"],ok:0,why:"Kilogramm ist die Einheit der Masse. Die Gewichtskraft wäre etwa 500 N."},
+    {q:"Werbung: «Mehr Gewicht zum gleichen Preis! Statt 900 g jetzt 1 kg.» Wie wäre es physikalisch richtig?",opts:["Mehr Masse zum gleichen Preis","Mehr Kraft zum gleichen Preis","Mehr Newton zum gleichen Preis","Es ist schon richtig."],ok:0,why:"Gramm und Kilogramm sind Einheiten der Masse – also «mehr Masse»."},
+    {q:"Ein Astronaut nimmt 1 kg Schokolade auf den Mond. Was stimmt?",opts:["Masse und Gewichtskraft bleiben gleich.","Die Masse bleibt 1 kg, die Gewichtskraft wird kleiner.","Die Masse wird kleiner, die Gewichtskraft bleibt.","Beide werden grösser."],ok:1,why:"Die Masse ist überall gleich. Die Anziehungskraft des Mondes ist kleiner – darum ist auch die Gewichtskraft kleiner (etwa 1.7 N statt 10 N)."},
+    {q:"In welche Richtung wirkt die Gewichtskraft?",opts:["immer nach Norden","Richtung Erdmittelpunkt","immer zur Sonne","in alle Richtungen"],ok:1,why:"Die Gewichtskraft wirkt überall auf der Erde in Richtung des Erdmittelpunkts – also senkrecht zur Erdoberfläche."},
+    {q:"Wie gross ist die Gewichtskraft eines 3-kg-Körpers auf der Erde (g ≈ 10 N/kg)?",opts:["3 N","13 N","30 N","300 N"],ok:2,why:"F<sub>G</sub> = m · g = 3 kg · 10 N/kg = 30 N."},
+    {q:"Womit misst man eine Gewichtskraft?",opts:["mit einer Balkenwaage in kg","mit einem Kraftmesser in Newton","mit einem Thermometer","mit einem Meterstab"],ok:1,why:"Kräfte misst man mit dem Kraftmesser in Newton (N)."},
+    {q:"Warum hätte die Schokolade auf dem Jupiter eine grössere Gewichtskraft?",opts:["weil der Jupiter mehr Masse hat und stärker anzieht","weil die Schokolade dort schmilzt","weil es dort keine Luft hat","weil die Masse der Schokolade wächst"],ok:0,why:"Je grösser die Masse eines Planeten, desto grösser seine Anziehungskraft."}
+  ],{max:6});
+};
+
+/* ============ 5.3 REIBUNG ============ */
+MODS["5.3"]=m=>{
+  const SURF={holz:{n:"Holzboden",h:.5,g:.3,col:"#c89b6d"},eis:{n:"Eis",h:.1,g:.05,col:"#cdeefc"},teppich:{n:"Teppich",h:.8,g:.6,col:"#b34a6b"}};
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Zügelkiste schieben</h2><p class="hint">Stelle die Kraft ein, mit der Andrin schiebt. Beobachte, welche Reibungskraft wirkt und wann sich die Kiste bewegt.</p>`;
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const svg=sv("svg",{viewBox:"0 0 460 250",class:"stage"}); g.appendChild(svg);
+  const side=el("div"); g.appendChild(side);
+  side.innerHTML=`<div class="ctrl"><label for="rf">Schiebekraft F<sub>A</sub> <output id="rfo"></output></label><input type="range" id="rf" min="0" max="250" step="5" value="0"></div>
+   <div class="ctrl"><label for="rm">Masse der Kiste <output id="rmo"></output></label><input type="range" id="rm" min="10" max="40" step="5" value="20"></div>
+   <div class="ctrl"><label for="rs">Boden</label><select id="rs"><option value="holz">Holzboden</option><option value="eis">Eis</option><option value="teppich">Teppich</option></select></div>
+   <label class="row" style="font-weight:700;margin:8px 0"><input type="checkbox" id="rr" style="width:26px;height:26px"> Kiste auf Rollen</label>
+   <div class="row"><button class="btn small" id="rreset">Kiste zurück ↺</button></div>
+   <div class="feedback info" id="rinfo" style="min-height:96px"></div>`;
+  const st={x:60,v:0};
+  const draw=(Fa,Fr,type)=>{
+    svg.innerHTML=""; const s=SURF[$("#rs").value];
+    sv("rect",{x:0,y:190,width:460,height:60,fill:s.col,stroke:"#111","stroke-width":3},svg);
+    const bx=((st.x%520)+520)%520-60, roll=$("#rr").checked;
+    sv("rect",{x:bx,y:roll?110:126,width:90,height:64,fill:"#d8a35b",stroke:"#111","stroke-width":3},svg);
+    const lbl=sv("text",{x:bx+45,y:roll?148:164,"text-anchor":"middle","font-size":14,"font-weight":800},svg); lbl.textContent=$("#rm").value+" kg";
+    if(roll){ sv("circle",{cx:bx+18,cy:182,r:8,fill:"#333"},svg); sv("circle",{cx:bx+72,cy:182,r:8,fill:"#333"},svg); }
+    // Person
+    sv("circle",{cx:bx-28,cy:96,r:13,fill:"#666"},svg); sv("line",{x1:bx-30,y1:110,x2:bx-14,y2:150,stroke:"#666","stroke-width":10,"stroke-linecap":"round"},svg);
+    sv("line",{x1:bx-14,y1:150,x2:bx-34,y2:188,stroke:"#666","stroke-width":9,"stroke-linecap":"round"},svg);
+    sv("line",{x1:bx-26,y1:120,x2:bx,y2:140,stroke:"#666","stroke-width":8,"stroke-linecap":"round"},svg);
+    const k=0.55, cy=158, cx=bx+45;
+    arrow(svg,cx,cy-30,cx+Fa*k,cy-30,"var(--push)",Fa?"F<tspan dy='4' font-size='11'>A</tspan>":"",{lx:cx+Fa*k/2,ly:cy-40});
+    arrow(svg,cx,cy+10,cx-Fr*k,cy+10,"var(--fric)",Fr?"F<tspan dy='4' font-size='11'>R</tspan>":"",{lx:cx-Fr*k/2,ly:cy+30});
+    const sp=sv("text",{x:450,y:24,"text-anchor":"end","font-size":14,"font-weight":800},svg); sp.textContent="v = "+f1(st.v)+" m/s";
+  };
+  let last=performance.now();
+  const step=t=>{
+    if(!svg.isConnected) return;
+    const dt=Math.min(.05,(t-last)/1000); last=t;
+    const Fa=+$("#rf").value, mm=+$("#rm").value, s=SURF[$("#rs").value], roll=$("#rr").checked, FN=mm*10;
+    const mh=roll?0.03:s.h, mg=roll?0.02:s.g;
+    let Fr,type,info;
+    if(st.v<=1e-4){
+      st.v=0;
+      if(Fa<=mh*FN){ Fr=Fa; type=roll?"Rollreibung (Anfahren)":"Haftreibung";
+        info=Fa===0?`Andrin schiebt noch nicht. Es wirkt keine Reibungskraft.`:`<strong>${type}:</strong> Die Kiste bewegt sich nicht. Die Reibungskraft ist genau so gross wie Andrins Kraft: F<sub>R</sub> = ${f0(Fr)} N. Die Gesamtkraft ist null. (Höchstens ${f0(mh*FN)} N möglich.)`; }
+      else { st.v=0.001; }
+    }
+    if(st.v>0){
+      Fr=mg*FN; type=roll?"Rollreibung":"Gleitreibung";
+      const a=(Fa-Fr)/mm; st.v=Math.max(0,st.v+a*dt); st.x+=st.v*dt*60;
+      info= Fa>Fr+0.5?`<strong>${type}:</strong> F<sub>R</sub> = ${f0(Fr)} N. Andrins Kraft ist grösser → Gesamtkraft ${f0(Fa-Fr)} N nach rechts → die Kiste wird <strong>schneller</strong>.`
+          : Math.abs(Fa-Fr)<=0.5?`<strong>${type}:</strong> F<sub>R</sub> = ${f0(Fr)} N = F<sub>A</sub>. Gesamtkraft null → die Kiste bewegt sich <strong>gleichmässig</strong> weiter.`
+          :`<strong>${type}:</strong> F<sub>R</sub> = ${f0(Fr)} N ist grösser als Andrins Kraft → die Kiste wird <strong>langsamer</strong>${st.v===0?" und bleibt stehen":""}.`;
+      if(st.v===0) Fr=Math.min(Fa,mh*FN);
+    }
+    $("#rfo").textContent=Fa+" N"; $("#rmo").textContent=mm+" kg"; $("#rinfo").innerHTML=info; draw(Fa,Fr,type);
+    anim=requestAnimationFrame(step);
+  };
+  $("#rreset").onclick=()=>{st.x=60;st.v=0;$("#rf").value=0;};
+  anim=requestAnimationFrame(t=>{last=t;step(t);});
+  p.appendChild(el("p",{class:"hint"},"Tipp: Erhöhe die Kraft langsam, bis sich die Kiste bewegt. Senke sie dann wieder etwas. Was fällt dir auf? (Haftreibung &gt; Gleitreibung)"));
+  quiz(m,"5.3","Check: Welche Reibungskraft wirkt?",[
+    {emo:"🛷",q:"Ein Schlitten gleitet über den Schnee.",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:1,why:"Die Kufen gleiten über den Schnee: Gleitreibung."},
+    {emo:"📦",q:"Du drückst gegen eine schwere Kiste, aber sie bewegt sich noch nicht.",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:0,why:"Solange sich die Kiste nicht bewegt, wirkt die Haftreibung."},
+    {emo:"🚲",q:"Ein Velo fährt auf der Strasse.",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:2,why:"Die Räder rollen: Rollreibung. Sie ist bei fest aufgepumpten, schmalen Reifen kleiner."},
+    {emo:"🐻‍❄️",q:"Ein Eisbär rutscht dank der Haare an den Fusssohlen nicht aus. Welche Reibung hilft ihm?",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:0,why:"Die Haare vergrössern die Haftreibung – so rutscht er auf dem Eis nicht so schnell aus."},
+    {emo:"🐌",q:"Eine Schnecke produziert Schleim. Welche Reibung wird dadurch kleiner?",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:1,why:"Der Schleim verkleinert die Gleitreibung – die Schnecke braucht weniger Kraft."},
+    {emo:"🪲",q:"Ein Mistkäfer formt den Mist zu einer Kugel. Welche Reibung nutzt er?",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:2,why:"Eine Kugel kann er rollen: Die Rollreibung ist kleiner als die Gleitreibung beim Schieben."},
+    {emo:"🚶",q:"Beim Gehen bleibt die Schuhsohle kurz am Boden stehen. Welche Reibung braucht es, damit du nicht ausrutschst?",opts:["Haftreibung","Gleitreibung","Rollreibung"],ok:0,why:"Die Sohle bewegt sich kurz nicht: Die Haftreibung verhindert das Ausrutschen."},
+    {q:"Was gilt beim Schieben einer Kiste?",opts:["Haftreibung ist grösser als Gleitreibung.","Gleitreibung ist grösser als Haftreibung.","Beide sind immer gleich.","Es gibt keine Reibung."],ok:0,why:"Am Anfang braucht es am meisten Kraft (Haftreibung). Gleitet die Kiste, wird es leichter."},
+    {q:"Wann ist die Rollreibung beim Velo grösser?",opts:["bei fest aufgepumpten Reifen","bei wenig Luft im Reifen","auf glatter Strasse","bei schmalen Reifen"],ok:1,why:"Mit wenig Luft verformt sich der Reifen mehr – je mehr Verformung, desto grösser die Rollreibung."}
+  ],{max:7});
+};
+
+/* ============ 5.4 SEILZIEHEN ============ */
+MODS["5.4"]=m=>{
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Seilziehen mit Kraftpfeilen</h2><p class="hint">Stelle die Kräfte ein. <strong>Sag zuerst voraus</strong>, wer gewinnt – dann starte. Massstab: 1 Kästchen = 50 N.</p>`;
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const svg=sv("svg",{viewBox:"0 0 460 260",class:"stage"}); g.appendChild(svg);
+  const side=el("div"); g.appendChild(side);
+  side.innerHTML=`<div class="ctrl"><label for="l1">Lea (links) F<sub>L</sub> <output id="l1o"></output></label><input type="range" id="l1" min="0" max="400" step="50" value="200"></div>
+   <div class="ctrl"><label for="l2">Zoé hilft Lea F<sub>Z</sub> <output id="l2o"></output></label><input type="range" id="l2" min="0" max="400" step="50" value="0"></div>
+   <div class="ctrl"><label for="r1">Vater (rechts) F<sub>V</sub> <output id="r1o"></output></label><input type="range" id="r1" min="0" max="600" step="50" value="300"></div>
+   <div class="row" style="margin:6px 0"><strong>Wer gewinnt?</strong></div>
+   <div class="row"><button class="btn small" data-p="L">← Links</button><button class="btn small" data-p="0">Niemand</button><button class="btn small" data-p="R">Rechts →</button></div>
+   <div class="feedback info hidden" id="sres"></div>`;
+  let off=0, running=false;
+  const vals=()=>({L:+$("#l1").value+ +$("#l2").value, l1:+$("#l1").value, l2:+$("#l2").value, R:+$("#r1").value});
+  const draw=()=>{
+    if(!svg.isConnected) return;
+    const v=vals(); svg.innerHTML=""; const k=0.25, cx=230+off;
+    for(let x=0;x<=460;x+=12.5) sv("line",{x1:x,y1:150,x2:x,y2:250,stroke:"#d6e4f0","stroke-width":1},svg);
+    for(let y=150;y<=250;y+=12.5) sv("line",{x1:0,y1:y,x2:460,y2:y,stroke:"#d6e4f0","stroke-width":1},svg);
+    sv("line",{x1:230,y1:20,x2:230,y2:250,stroke:"#999","stroke-dasharray":"6 5","stroke-width":2},svg);
+    sv("line",{x1:40+off,y1:80,x2:420+off,y2:80,stroke:"#8b5a2b","stroke-width":6},svg);
+    sv("rect",{x:cx-4,y:70,width:8,height:20,fill:"#e33"},svg);
+    const person=(x,c,lab)=>{ sv("circle",{cx:x,cy:52,r:12,fill:c},svg); sv("line",{x1:x,y1:64,x2:x,y2:110,stroke:c,"stroke-width":9,"stroke-linecap":"round"},svg); sv("line",{x1:x,y1:110,x2:x-10,y2:140,stroke:c,"stroke-width":8,"stroke-linecap":"round"},svg); sv("line",{x1:x,y1:110,x2:x+10,y2:140,stroke:c,"stroke-width":8,"stroke-linecap":"round"},svg); const t=sv("text",{x,y:30,"text-anchor":"middle","font-size":13,"font-weight":800},svg); t.textContent=lab; };
+    person(60+off,"#555","Lea"); if(v.l2) person(100+off,"#777","Zoé"); person(400+off,"#333","Vater");
+    // Kraftpfeile am Seilmittelpunkt (verschoben, auf einer Linie)
+    arrow(svg,cx,175,cx-v.l1*k,175,"var(--fric)",v.l1?"F<tspan dy='4' font-size='11'>L</tspan>":"",{ly:168});
+    if(v.l2) arrow(svg,cx-v.l1*k,175,cx-v.L*k,175,"#ff5fa0","F<tspan dy='4' font-size='11'>Z</tspan>",{ly:168});
+    arrow(svg,cx,200,cx+v.R*k,200,"var(--grav)",v.R?"F<tspan dy='4' font-size='11'>V</tspan>":"",{ly:220});
+    const F=v.R-v.L; if(F) arrow(svg,cx,235,cx+F*k,235,"var(--res)","F",{ly:228,w:6});
+    else { const t=sv("text",{x:cx,y:240,"text-anchor":"middle","font-size":14,"font-weight":800,fill:"var(--res)"},svg); t.textContent="F = 0"; }
+    $("#l1o").textContent=v.l1+" N"; $("#l2o").textContent=v.l2+" N"; $("#r1o").textContent=v.R+" N";
+  };
+  side.querySelectorAll("input").forEach(i=>i.oninput=()=>{ if(!running){off=0;$("#sres").classList.add("hidden");} draw(); });
+  side.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{
+    if(running) return; running=true; off=0; const v=vals(), F=v.R-v.L, win=F>0?"R":F<0?"L":"0"; const good=b.dataset.p===win;
+    const t0=performance.now();
+    const st=t=>{ const tt=(t-t0)/1000; off=Math.max(-150,Math.min(150,Math.sign(F)*Math.min(150,Math.abs(F)*tt*tt*0.6))); draw();
+      if(tt<1.8&&F!==0) anim=requestAnimationFrame(st); else { running=false;
+        const r=$("#sres"); r.classList.remove("hidden"); r.className="feedback "+(good?"good":"badf");
+        const calc= v.l2?`F<sub>L+Z</sub> = ${v.l1} N + ${v.l2} N = ${v.L} N (gleiche Richtung → addieren). `:"";
+        r.innerHTML=`<strong>${good?"Richtig vorausgesagt!":"Nicht ganz."}</strong> ${calc}Gesamtkraft: F = ${Math.max(v.L,v.R)} N − ${Math.min(v.L,v.R)} N = <strong>${Math.abs(F)} N</strong> ${F>0?"nach rechts → der Vater gewinnt.":F<0?"nach links → "+(v.l2?"Lea und Zoé gewinnen.":"Lea gewinnt."):"– die Kräfte heben sich auf, niemand gewinnt."}`;
+        setTimeout(()=>{ off=0; draw(); },1500); } };
+    anim=requestAnimationFrame(st);
+  });
+  draw();
+  quiz(m,"5.4","Check: Kraftpfeile und Gesamtkraft",[
+    {q:"Was zeigt die <strong>Länge</strong> eines Kraftpfeils?",opts:["den Angriffspunkt","die Richtung","die Grösse der Kraft","die Masse"],ok:2,why:"Die Länge ist proportional zur Grösse der Kraft: doppelte Kraft → doppelt so langer Pfeil."},
+    {q:"Was zeigt der <strong>Anfang</strong> eines Kraftpfeils?",opts:["den Angriffspunkt","die Grösse","die Geschwindigkeit","die Gegenkraft"],ok:0,why:"Der Anfang des Pfeils ist der Angriffspunkt – dort setzt die Kraft am Körper an."},
+    {q:"Zwei Kräfte von 200 N und 150 N ziehen in die <strong>gleiche</strong> Richtung. Gesamtkraft?",opts:["50 N","150 N","350 N","200 N"],ok:2,why:"Gleiche Richtung → addieren: 200 N + 150 N = 350 N."},
+    {q:"Zwei Kräfte von 400 N und 250 N ziehen <strong>entgegengesetzt</strong>. Gesamtkraft?",opts:["650 N","150 N","250 N","0 N"],ok:1,why:"Entgegengesetzt → subtrahieren: 400 N − 250 N = 150 N in Richtung der grösseren Kraft."},
+    {q:"Andrin schiebt eine Kiste mit gleichmässiger Geschwindigkeit. Wie gross ist die Gesamtkraft?",opts:["null","grösser als null","so gross wie die Gewichtskraft","man kann es nicht sagen"],ok:0,why:"Bei gleichmässiger Bewegung ist Andrins Kraft genau so gross wie die Gleitreibungskraft – die Gesamtkraft ist null."},
+    {q:"Andrin schiebt plötzlich mit weniger Kraft als die Gleitreibung. Was passiert?",opts:["Die Kiste wird schneller.","Die Kiste fährt gleich schnell weiter.","Die Kiste wird abgebremst und bleibt stehen.","Die Kiste fliegt hoch."],ok:2,why:"Die Reibungskraft ist grösser als Andrins Kraft → Gesamtkraft gegen die Bewegung → die Kiste wird langsamer."},
+    {q:"Massstab 1 cm ≙ 50 N. Wie lang ist der Pfeil für 175 N?",opts:["1.75 cm","3.5 cm","17.5 cm","5 cm"],ok:1,why:"175 N : 50 N = 3.5 → 3.5 cm."}
+  ],{max:6});
+};
+
+/* ============ 5.5 KRÄFTEPARALLELOGRAMM ============ */
+MODS["5.5"]=m=>{
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Kräfteparallelogramm</h2><p class="hint">Louis und Ethan ziehen den Schlitten mit zwei Seilen. <strong>Ziehe an den runden Griffen</strong> der beiden Kraftpfeile. Die violette Diagonale ist die Gesamtkraft. Massstab: 1 Kästchen = 10 N.</p>`;
+  const mode=el("div",{class:"row",style:"margin-bottom:10px"}); p.appendChild(mode);
+  const bA=el("button",{class:"btn small on"},"Zwei Kräfte → Gesamtkraft"), bB=el("button",{class:"btn small"},"Eine Kraft → Komponenten");
+  mode.append(bA,bB);
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const svg=sv("svg",{viewBox:"0 0 440 340",class:"stage"}); g.appendChild(svg);
+  const side=el("div"); g.appendChild(side);
+  const O={x:90,y:170}, U=3; // 3 px pro N
+  let A={x:45*U,y:-20*U}, B={x:45*U,y:20*U}, C={x:70*U,y:-35*U}, M="AB", drag=null;
+  const toLocal=e=>{ const r=svg.getBoundingClientRect(), sx=440/r.width, sy=340/r.height; return {x:(e.clientX-r.left)*sx-O.x, y:(e.clientY-r.top)*sy-O.y}; };
+  const clampV=v=>{ const L=Math.hypot(v.x,v.y), mx=drag==="C"?270:150; if(L>mx){v.x*=mx/L;v.y*=mx/L;} if(v.x<-40) v.x=-40; return v; };
+  svg.addEventListener("pointerdown",e=>{ const q=toLocal(e); const pts=M==="AB"?{A,B}:{C}; let best=null,bd=40; for(const[k,v] of Object.entries(pts)){ const d=Math.hypot(q.x-v.x,q.y-v.y); if(d<bd){bd=d;best=k;} } if(best){ drag=best; svg.setPointerCapture(e.pointerId); } });
+  svg.addEventListener("pointermove",e=>{ if(!drag) return; const q=clampV(toLocal(e)); const t={A,B,C}[drag]; t.x=q.x; t.y=q.y; draw(); });
+  const end=()=>drag=null; svg.addEventListener("pointerup",end); svg.addEventListener("pointercancel",end);
+  const N=v=>Math.hypot(v.x,v.y)/U;
+  const draw=()=>{
+    svg.innerHTML="";
+    for(let x=O.x%30;x<=440;x+=30) sv("line",{x1:x,y1:0,x2:x,y2:340,stroke:"#d6e4f0"},svg);
+    for(let y=O.y%30;y<=340;y+=30) sv("line",{x1:0,y1:y,x2:440,y2:y,stroke:"#d6e4f0"},svg);
+    // Schlitten
+    sv("rect",{x:O.x-70,y:O.y-22,width:58,height:44,rx:6,fill:"#e9b44c",stroke:"#111","stroke-width":3},svg);
+    sv("line",{x1:O.x-78,y1:O.y+26,x2:O.x-4,y2:O.y+26,stroke:"#111","stroke-width":4},svg);
+    const G=sv("g",{transform:`translate(${O.x},${O.y})`},svg);
+    if(M==="AB"){
+      const R={x:A.x+B.x,y:A.y+B.y};
+      sv("line",{x1:A.x,y1:A.y,x2:R.x,y2:R.y,stroke:"#888","stroke-dasharray":"6 5","stroke-width":2},G);
+      sv("line",{x1:B.x,y1:B.y,x2:R.x,y2:R.y,stroke:"#888","stroke-dasharray":"6 5","stroke-width":2},G);
+      arrow(G,0,0,R.x,R.y,"var(--res)","F",{w:6,lx:R.x/2+14,ly:R.y/2-4});
+      arrow(G,0,0,A.x,A.y,"var(--fric)","F<tspan dy='4' font-size='11'>E</tspan>",{lx:A.x/2-10,ly:A.y/2-10});
+      arrow(G,0,0,B.x,B.y,"var(--fric)","F<tspan dy='4' font-size='11'>L</tspan>",{lx:B.x/2-10,ly:B.y/2+24});
+      [A,B].forEach(v=>sv("circle",{cx:v.x,cy:v.y,r:13,fill:"#fff",stroke:"#111","stroke-width":3},G));
+      let ang=Math.abs(Math.atan2(A.y,A.x)-Math.atan2(B.y,B.x))*180/Math.PI; if(ang>180) ang=360-ang;
+      const sum=N(A)+N(B), r=N(R);
+      side.innerHTML=`<div class="kv"><span>F<sub>E</sub> (Ethan):</span><b>${f0(N(A))} N</b><span>F<sub>L</sub> (Louis):</span><b>${f0(N(B))} N</b><span>Winkel dazwischen:</span><b>${f0(ang)}°</b><span>Summe F<sub>E</sub> + F<sub>L</sub>:</span><b>${f0(sum)} N</b><span>Gesamtkraft F:</span><b style="font-size:22px;color:var(--res)">${f0(r)} N</b></div>
+      <div class="feedback info">${ang<8?"Fast gleiche Richtung: Die Gesamtkraft ist praktisch die Summe – <strong>keine Kraftverschwendung</strong>.":`Die Gesamtkraft ist um <strong>${f0(sum-r)} N kleiner</strong> als die Summe. Je grösser der Winkel, desto mehr «Kraftverschwendung».`}</div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="pp1">Kleiner Winkel</button><button class="btn small" id="pp2">Grosser Winkel</button></div>`;
+      $("#pp1").onclick=()=>{A={x:48*U,y:-8*U};B={x:48*U,y:8*U};draw();}; $("#pp2").onclick=()=>{A={x:24*U,y:-42*U};B={x:24*U,y:42*U};draw();};
+    } else {
+      sv("line",{x1:C.x,y1:0,x2:C.x,y2:C.y,stroke:"#888","stroke-dasharray":"6 5","stroke-width":2},G);
+      sv("line",{x1:0,y1:C.y,x2:C.x,y2:C.y,stroke:"#888","stroke-dasharray":"6 5","stroke-width":2},G);
+      arrow(G,0,0,C.x,0,"var(--push)","F<tspan dy='4' font-size='11'>H</tspan>",{ly:22});
+      arrow(G,0,0,0,C.y,"var(--norm)","F<tspan dy='4' font-size='11'>V</tspan>",{lx:-22,ly:C.y/2});
+      arrow(G,0,0,C.x,C.y,"var(--res)","F",{w:6,lx:C.x/2-14,ly:C.y/2-8});
+      sv("circle",{cx:C.x,cy:C.y,r:13,fill:"#fff",stroke:"#111","stroke-width":3},G);
+      const a=Math.atan2(-C.y,C.x)*180/Math.PI;
+      side.innerHTML=`<p>Die Mutter zieht schräg nach oben. Ihre Kraft F lässt sich in zwei <strong>Komponenten</strong> zerlegen:</p><div class="kv"><span>Kraft der Mutter F:</span><b style="color:var(--res)">${f0(N(C))} N</b><span>Winkel α zum Boden:</span><b>${f0(a)}°</b><span>horizontal F<sub>H</sub> (zieht vorwärts):</span><b>${f0(Math.abs(C.x)/U)} N</b><span>vertikal F<sub>V</sub> (zieht nach oben):</span><b>${f0(Math.max(0,-C.y)/U)} N</b></div>
+      <div class="feedback info">Kürzere Schnur = steiler = grösserer Winkel α. Damit F<sub>H</sub> gleich bleibt, muss F grösser werden – die Mutter braucht <strong>mehr</strong> Kraft.</div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="cc1">Lange Schnur (flach)</button><button class="btn small" id="cc2">Kurze Schnur (steil)</button></div>`;
+      $("#cc1").onclick=()=>{C={x:80*U,y:-18*U};draw();}; $("#cc2").onclick=()=>{C={x:80*U,y:-50*U};draw();};
+    }
+  };
+  bA.onclick=()=>{M="AB";bA.classList.add("on");bB.classList.remove("on");draw();};
+  bB.onclick=()=>{M="C";bB.classList.add("on");bA.classList.remove("on");draw();};
+  draw();
+  quiz(m,"5.5","Check: Kräfte zerlegen und zusammensetzen",[
+    {q:"Was ist im Kräfteparallelogramm die Gesamtkraft?",opts:["eine Seite","die Diagonale","der Winkel","die Summe der Seiten"],ok:1,why:"Die Diagonale des Parallelogramms (vom gemeinsamen Angriffspunkt aus) ist die Gesamtkraft."},
+    {q:"Zwei Jungen ziehen mit je 100 N, zwischen den Seilen ist ein Winkel. Die Gesamtkraft ist …",opts:["genau 200 N","kleiner als 200 N","grösser als 200 N","immer 0 N"],ok:1,why:"Wegen des Winkels ist die Gesamtkraft kleiner als die Summe. Nur bei gleicher Richtung wären es 200 N."},
+    {q:"Wie müssen die beiden ziehen, damit die Gesamtkraft möglichst gross ist?",opts:["mit grossem Winkel","in entgegengesetzte Richtungen","möglichst parallel in die gleiche Richtung","senkrecht zueinander"],ok:2,why:"Je kleiner der Winkel, desto grösser die Gesamtkraft – am grössten, wenn beide parallel ziehen."},
+    {q:"Die Mutter zieht die Schnur schräg nach oben. Welche Komponente bewegt den Schlitten vorwärts?",opts:["die vertikale F<sub>V</sub>","die horizontale F<sub>H</sub>","die Gewichtskraft","keine"],ok:1,why:"Die horizontale Komponente F<sub>H</sub> überwindet die Reibung und zieht den Schlitten vorwärts."},
+    {q:"Mit einer kürzeren Schnur wird der Winkel α …",opts:["grösser – die Mutter braucht mehr Kraft","kleiner – sie braucht weniger Kraft","gleich","grösser – sie braucht weniger Kraft"],ok:0,why:"Die Schnur wird steiler: α wächst, F<sub>V</sub> wird grösser, und damit auch die nötige Kraft F."},
+    {q:"Wie nennt man eine Darstellung, in der eine Kraft mit mehreren Komponenten gezeigt wird?",opts:["Kräftediagramm","Kraftmesser","Flaschenzug","Kraftpfeil-Messer"],ok:0,why:"Das ist ein Kräftediagramm."}
+  ],{max:5});
+};
+
+/* ============ 5.6 KRAFT UND GEGENKRAFT ============ */
+MODS["5.6"]=m=>{
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Rollbrett-Versuch</h2><p class="hint">Alexander zieht am Seil, Beatriz hält es nur fest. <strong>Wo treffen sich die beiden?</strong> Stelle die Massen ein, tippe auf die Strecke für deine Vermutung und starte.</p>`;
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const svg=sv("svg",{viewBox:"0 0 460 220",class:"stage"}); g.appendChild(svg);
+  const side=el("div"); g.appendChild(side);
+  side.innerHTML=`<div class="ctrl"><label for="ma">Masse Alexander <output id="mao"></output></label><input type="range" id="ma" min="30" max="90" step="5" value="50"></div>
+  <div class="ctrl"><label for="mb">Masse Beatriz <output id="mbo"></output></label><input type="range" id="mb" min="30" max="90" step="5" value="50"></div>
+  <label class="row" style="font-weight:700;margin:8px 0"><input type="checkbox" id="wall" style="width:26px;height:26px"> Beatriz durch eine Mauer ersetzen</label>
+  <div class="row"><button class="btn primary" id="go">Ziehen!</button><button class="btn small" id="rs">Zurück ↺</button></div>
+  <div class="feedback info" id="ginfo">Tippe zuerst auf die Strecke, wo sich die beiden treffen werden.</div>`;
+  const L=60,R=400,F=60; let xa=L,xb=R,guess=null,run=false;
+  const draw=()=>{
+    const wall=$("#wall").checked; svg.innerHTML="";
+    sv("rect",{x:0,y:170,width:460,height:50,fill:"#ddd"},svg);
+    for(let x=L;x<=R;x+=34) sv("line",{x1:x,y1:170,x2:x,y2:180,stroke:"#999","stroke-width":2},svg);
+    if(guess!=null){ sv("line",{x1:guess,y1:30,x2:guess,y2:170,stroke:"#ff7a00","stroke-width":3,"stroke-dasharray":"7 5"},svg); const t=sv("text",{x:guess,y:24,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#ff7a00"},svg); t.textContent="Vermutung"; }
+    sv("line",{x1:xa+18,y1:115,x2:wall?R:xb-18,y2:115,stroke:"#8b5a2b","stroke-width":4},svg);
+    const kid=(x,c,lab,dir)=>{ sv("rect",{x:x-26,y:150,width:52,height:9,rx:4,fill:"#333"},svg); sv("circle",{cx:x-16,cy:164,r:6,fill:"#111"},svg); sv("circle",{cx:x+16,cy:164,r:6,fill:"#111"},svg);
+      sv("circle",{cx:x,cy:88,r:12,fill:c},svg); sv("line",{x1:x,y1:100,x2:x,y2:140,stroke:c,"stroke-width":10,"stroke-linecap":"round"},svg); sv("line",{x1:x,y1:140,x2:x+12*dir,y2:150,stroke:c,"stroke-width":9,"stroke-linecap":"round"},svg);
+      sv("line",{x1:x,y1:112,x2:x+18*dir,y2:115,stroke:c,"stroke-width":7,"stroke-linecap":"round"},svg); const t=sv("text",{x:x+(dir>0?-14:14),y:dir>0?70:54,"text-anchor":dir>0?"end":"start","font-size":13,"font-weight":800},svg); t.textContent=lab; };
+    kid(xa,"#3a6","Alexander",1);
+    if(wall){ sv("rect",{x:R,y:40,width:40,height:130,fill:"#b9b1a5",stroke:"#111","stroke-width":3},svg); sv("circle",{cx:R,cy:115,r:5,fill:"#111"},svg); }
+    else kid(xb,"#c36","Beatriz",-1);
+    arrow(svg,xa+18,138,xa+18+F,138,"var(--grav)","F<tspan dy='4' font-size='11'>B→A</tspan>",{ly:132,fs:13});
+    arrow(svg,(wall?R:xb-18),138,(wall?R:xb-18)-F,138,"var(--fric)","F<tspan dy='4' font-size='11'>A→B</tspan>",{ly:132,fs:13});
+    $("#mao").textContent=$("#ma").value+" kg"; $("#mbo").textContent=$("#mb").value+" kg";
+    $("#mb").disabled=wall;
+  };
+  svg.addEventListener("pointerdown",e=>{ if(run) return; const r=svg.getBoundingClientRect(); guess=Math.max(L,Math.min(R,(e.clientX-r.left)*460/r.width)); draw(); $("#ginfo").textContent="Vermutung gesetzt. Jetzt «Ziehen!»"; });
+  const reset=()=>{ stopAnim(); run=false; xa=L; xb=R; draw(); };
+  side.querySelectorAll("input").forEach(i=>i.oninput=()=>{ reset(); });
+  $("#rs").onclick=()=>{ guess=null; reset(); $("#ginfo").textContent="Tippe zuerst auf die Strecke, wo sich die beiden treffen werden."; };
+  $("#go").onclick=()=>{
+    if(run) return; reset(); run=true; const wall=$("#wall").checked, ma=+$("#ma").value, mb=+$("#mb").value;
+    // Treffpunkt: Strecken umgekehrt proportional zur Masse (gleiche Kraft, gleiche Zeit)
+    const D=R-L-36, meet= wall? R-18 : L+D*mb/(ma+mb)+18; const t0=performance.now(), T=2.2;
+    const st=t=>{ if(!svg.isConnected) return; const tt=Math.min(1,(t-t0)/1000/T), s=tt*tt;
+      xa=L+(meet-18-L)*s; if(!wall) xb=R-(R-(meet+18))*s; draw();
+      if(tt<1) anim=requestAnimationFrame(st); else { run=false;
+        const da=meet-18-L, db=wall?0:R-(meet+18), info=$("#ginfo");
+        const near= guess!=null? Math.abs(guess-meet)<25:false;
+        info.className="feedback "+(guess==null?"info":near?"good":"badf");
+        info.innerHTML=(guess==null?"":near?"<strong>Gut vermutet!</strong> ":"<strong>Nicht ganz.</strong> ")+
+          (wall?"Die Mauer ist im Boden verankert und bewegt sich nicht. Trotzdem wirkt eine gleich grosse Gegenkraft von der Mauer auf Alexander – darum bewegt er sich zur Mauer.":
+          `Beide Kräfte sind <strong>gleich gross</strong> (Kraft und Gegenkraft). ${ma===mb?"Gleich schwer → sie treffen sich <strong>in der Mitte</strong>.":`Die leichtere Person wird stärker beschleunigt und legt den längeren Weg zurück: Alexander ${f0(da/D*100)} %, Beatriz ${f0(db/D*100)} % der Strecke.`}`)+
+          `<br><span class="hint">Die beiden Kräfte heben sich <strong>nicht</strong> auf, weil sie an zwei verschiedenen Körpern angreifen.</span>`;
+      } };
+    anim=requestAnimationFrame(st);
+  };
+  draw();
+  quiz(m,"5.6","Check: Kraft und Gegenkraft",[
+    {q:"Alexander überlegt: «Kraft und Gegenkraft sind gleich gross und entgegengesetzt – also heben sie sich auf und wir bewegen uns nicht.» Wo ist der Fehler?",opts:["Die Kräfte sind gar nicht gleich gross.","Sie greifen an verschiedenen Körpern an – darum heben sie sich nicht auf.","Es gibt keine Gegenkraft.","Er hat recht."],ok:1,why:"Kräfte heben sich nur auf, wenn sie am gleichen Körper angreifen. Kraft und Gegenkraft wirken auf zwei verschiedene Körper."},
+    {q:"Ein Apfel hängt am Baum. Die Erde zieht den Apfel mit F<sub>G</sub> an. Was gilt?",opts:["Der Apfel zieht die Erde nicht an.","Der Apfel zieht die Erde gleich stark an.","Der Apfel zieht die Erde stärker an.","Der Apfel zieht die Erde schwächer an."],ok:1,why:"Kraft und Gegenkraft sind gleich gross. Die Erde bewegt sich aber kaum, weil sie eine riesige Masse hat."},
+    {q:"Beim Kicken übt der Fuss 300 N auf den Ball aus. Wie gross ist die Kraft des Balls auf den Fuss?",opts:["0 N","150 N","300 N","600 N"],ok:2,why:"Gegenkraft = gleich gross, entgegengesetzt: 300 N."},
+    {q:"Alexander (70 kg) zieht, Beatriz (35 kg) hält fest. Wo treffen sie sich?",opts:["in der Mitte","näher bei Alexander","näher bei Beatriz","sie bewegen sich nicht"],ok:1,why:"Gleich grosse Kräfte → die leichtere Beatriz wird stärker beschleunigt und legt den längeren Weg zurück. Sie treffen sich näher bei Alexander."},
+    {q:"Wie lautet Newtons Satz in kurz?",opts:["Kräfte treten immer paarweise auf.","Jede Kraft ist 10 N gross.","Kräfte gibt es nur auf der Erde.","Grosse Körper haben keine Kräfte."],ok:0,why:"«Kräfte treten immer paarweise auf» – Aktion = Reaktion (actio = reactio)."}
+  ]);
+};
+
+/* ============ 5.7 KRAFT SPAREN ============ */
+MODS["5.7"]=m=>{
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  const tabs=el("div",{class:"row",style:"margin-bottom:12px"}); p.appendChild(tabs);
+  const area=el("div"); p.appendChild(area);
+  const T=[["a","Schiefe Ebene"],["b","Hebel"],["c","Flaschenzug"]]; let cur="a";
+  const bt={}; T.forEach(([k,n])=>{ bt[k]=el("button",{class:"btn small"+(k===cur?" on":""),onclick:()=>{cur=k;T.forEach(([x])=>bt[x].classList.toggle("on",x===k));stopAnim();show();}},n); tabs.appendChild(bt[k]); });
+  const show=()=>{ area.innerHTML=""; ({a:ebene,b:hebel,c:flasche})[cur](area); };
+  function ebene(a){
+    a.innerHTML=`<h2>Schiefe Ebene</h2><p class="hint">Lilly lädt einen Rasenmäher auf einen Lieferwagen (Höhe 1 m). Wie verändert sich die nötige Kraft, wenn die Rampe flacher oder steiler ist?</p>`;
+    const g=el("div",{class:"grid2"}); a.appendChild(g);
+    const svg=sv("svg",{viewBox:"0 0 440 280",class:"stage"}); g.appendChild(svg); const side=el("div"); g.appendChild(side);
+    side.innerHTML=`<div class="ctrl"><label for="ea">Länge der Rampe <output id="eao"></output></label><input type="range" id="ea" min="1.2" max="6" step="0.2" value="3"></div>
+    <div class="ctrl"><label for="em">Masse Rasenmäher <output id="emo"></output></label><input type="range" id="em" min="10" max="50" step="5" value="30"></div><div id="eout"></div>`;
+    const upd=()=>{
+      const s=+$("#ea").value, mm=+$("#em").value, h=1, FG=mm*10, Fha=FG*h/s, alpha=Math.asin(h/s)*180/Math.PI;
+      $("#eao").textContent=f1(s)+" m"; $("#emo").textContent=mm+" kg";
+      svg.innerHTML=""; const sc=60, x0=400, y0=240, bx=x0-Math.sqrt(s*s-h*h)*sc, by=y0, tx=x0, ty=y0-h*sc;
+      sv("rect",{x:x0,y:ty,width:40,height:h*sc,fill:"#9aa",stroke:"#111","stroke-width":3},svg);
+      sv("polygon",{points:`${bx},${by} ${tx},${ty} ${tx},${by}`,fill:"#e8d7b5",stroke:"#111","stroke-width":3},svg);
+      sv("line",{x1:0,y1:y0,x2:440,y2:y0,stroke:"#111","stroke-width":3},svg);
+      const mx=bx+(tx-bx)*.45, my=by+(ty-by)*.45, ang=Math.atan2(ty-by,tx-bx);
+      const G=sv("g",{transform:`translate(${mx},${my}) rotate(${ang*180/Math.PI})`},svg);
+      sv("rect",{x:-20,y:-26,width:40,height:20,fill:"#4caf50",stroke:"#111","stroke-width":2.5},G); sv("circle",{cx:-12,cy:-4,r:5,fill:"#111"},G); sv("circle",{cx:12,cy:-4,r:5,fill:"#111"},G);
+      const k=0.3; arrow(svg,mx,my-16,mx,my-16+FG*k,"var(--grav)","F<tspan dy='4' font-size='11'>G</tspan>",{lx:mx+20,ly:my-16+FG*k});
+      arrow(svg,mx,my-16,mx+Math.cos(ang)*Fha*k,my-16+Math.sin(ang)*Fha*k,"var(--push)","F<tspan dy='4' font-size='11'>L</tspan>",{lx:mx+Math.cos(ang)*Fha*k/2-14,ly:my-16+Math.sin(ang)*Fha*k/2-14});
+      const hl=sv("text",{x:x0+20,y:ty-8,"text-anchor":"middle","font-size":13,"font-weight":800},svg); hl.textContent="1 m";
+      $("#eout").innerHTML=`<div class="kv"><span>Neigungswinkel:</span><b>${f0(alpha)}°</b><span>Gewichtskraft F<sub>G</sub>:</span><b>${f0(FG)} N</b><span>Lillys Kraft F<sub>L</sub> (= Hangabtriebskraft):</span><b style="font-size:21px;color:var(--push)">${f0(Fha)} N</b><span>Weg auf der Rampe:</span><b>${f1(s)} m</b><span>Arbeit F<sub>L</sub> · Weg:</span><b>${f0(Fha*s)} J</b></div>
+      <div class="feedback info">Längere, flachere Rampe → <strong>weniger Kraft</strong>, aber <strong>längerer Weg</strong>. Die Arbeit bleibt gleich (${f0(FG*h)} J, Reibung vernachlässigt). Darum sind Rollstuhlrampen lang und flach.</div>`;
+    };
+    side.querySelectorAll("input").forEach(i=>i.oninput=upd); upd();
+  }
+  function hebel(a){
+    a.innerHTML=`<h2>Hebel (Wippe)</h2><p class="hint">Eine Last hängt links, du drückst rechts. Verschiebe die Last und deine Hand. Wie viel Kraft brauchst du, damit die Wippe im Gleichgewicht ist? <span class="tag" style="background:#fff">Hebelgesetz = Zusatz (OM 5.12)</span></p>`;
+    const g=el("div",{class:"grid2"}); a.appendChild(g);
+    const svg=sv("svg",{viewBox:"0 0 460 240",class:"stage"}); g.appendChild(svg); const side=el("div"); g.appendChild(side);
+    side.innerHTML=`<div class="ctrl"><label for="hl">Lastarm (links) <output id="hlo"></output></label><input type="range" id="hl" min="10" max="100" step="10" value="40"></div>
+    <div class="ctrl"><label for="hk">Kraftarm (rechts) <output id="hko"></output></label><input type="range" id="hk" min="10" max="100" step="10" value="80"></div>
+    <div class="ctrl"><label for="hm">Last <output id="hmo"></output></label><input type="range" id="hm" min="50" max="400" step="50" value="200"></div>
+    <div class="ctrl"><label for="hf">deine Kraft <output id="hfo"></output></label><input type="range" id="hf" min="0" max="800" step="10" value="50"></div><div id="hout"></div>`;
+    let tilt=0;
+    const upd=()=>{
+      const l=+$("#hl").value, k=+$("#hk").value, F2=+$("#hm").value, F1=+$("#hf").value, need=F2*l/k;
+      $("#hlo").textContent=l+" cm"; $("#hko").textContent=k+" cm"; $("#hmo").textContent=F2+" N"; $("#hfo").textContent=F1+" N";
+      const M=F1*k-F2*l; const target=Math.abs(M)<1e-6?0:Math.sign(M)*Math.min(14,2+Math.abs(M)/F2/l*10);
+      tilt=target; svg.innerHTML=""; const cx=230,cy=150,s=2;
+      sv("polygon",{points:`${cx},${cy} ${cx-22},${cy+60} ${cx+22},${cy+60}`,fill:"#888",stroke:"#111","stroke-width":3},svg);
+      sv("line",{x1:0,y1:cy+60,x2:460,y2:cy+60,stroke:"#111","stroke-width":3},svg);
+      const G=sv("g",{transform:`rotate(${tilt} ${cx} ${cy})`},svg);
+      sv("rect",{x:cx-210,y:cy-8,width:420,height:12,fill:"#c98a45",stroke:"#111","stroke-width":3},G);
+      sv("circle",{cx,cy,r:6,fill:"#111"},G);
+      // Last
+      const lx=cx-l*s; sv("rect",{x:lx-22,y:cy-8-36,width:44,height:36,fill:"#5b7fd6",stroke:"#111","stroke-width":3},G);
+      const lt=sv("text",{x:lx,y:cy-20,"text-anchor":"middle","font-size":13,"font-weight":800,fill:"#fff"},G); lt.textContent=F2+" N";
+      arrow(G,lx,cy-8,lx,cy-8+Math.min(70,F2*.18+10),"var(--grav)","",{});
+      // Kraft
+      const kx=cx+k*s; arrow(G,kx,cy-8-Math.min(80,F1*.12+10),kx,cy-8,"var(--push)",F1?F1+" N":"",{lx:kx+28,ly:cy-40});
+      // Arme
+      sv("line",{x1:cx,y1:cy+22,x2:lx,y2:cy+22,stroke:"var(--fric)","stroke-width":3},G); const ta=sv("text",{x:(cx+lx)/2,y:cy+40,"text-anchor":"middle","font-size":12,"font-weight":800,fill:"var(--fric)"},G); ta.textContent="Lastarm "+l+" cm";
+      sv("line",{x1:cx,y1:cy+22,x2:kx,y2:cy+22,stroke:"var(--norm)","stroke-width":3},G); const tk=sv("text",{x:(cx+kx)/2,y:cy+40,"text-anchor":"middle","font-size":12,"font-weight":800,fill:"var(--norm)"},G); tk.textContent="Kraftarm "+k+" cm";
+      const bal=Math.abs(F1-need)<=5;
+      $("#hout").innerHTML=`<div class="feedback ${bal?"good":"info"}">${bal?"<strong>Gleichgewicht!</strong> ":""}Nötige Kraft für Gleichgewicht: <strong>${f0(need)} N</strong>.<br><span class="hint">Hebelgesetz: Kraft · Kraftarm = Last · Lastarm → ${f0(need)} N · ${k} cm = ${F2} N · ${l} cm</span><br>${k>l?"Der Kraftarm ist länger als der Lastarm → du sparst Kraft, musst aber deine Hand weiter bewegen.":k<l?"Der Kraftarm ist kürzer → du brauchst <strong>mehr</strong> Kraft als die Last!":"Gleich lange Arme → gleich viel Kraft wie die Last."}</div>`;
+    };
+    side.querySelectorAll("input").forEach(i=>i.oninput=upd); upd();
+  }
+  function flasche(a){
+    a.innerHTML=`<h2>Flaschenzug</h2><p class="hint">Wähle, wie viele Tragseile die lose Rolle halten. Wie viel Kraft brauchst du – und wie viel Seil musst du ziehen, um die Last 1 m zu heben?</p>`;
+    const g=el("div",{class:"grid2"}); a.appendChild(g);
+    const svg=sv("svg",{viewBox:"0 0 360 330",class:"stage"}); g.appendChild(svg); const side=el("div"); g.appendChild(side);
+    side.innerHTML=`<div class="row" id="fn"></div><div class="ctrl"><label for="fl">Last <output id="flo"></output></label><input type="range" id="fl" min="100" max="800" step="100" value="400"></div><div id="fout"></div>`;
+    let n=2; const fn=$("#fn"); [1,2,3,4].forEach(k=>fn.appendChild(el("button",{class:"btn small"+(k===n?" on":""),onclick:e=>{n=k;[...fn.children].forEach(b=>b.classList.remove("on"));e.currentTarget.classList.add("on");upd();}},`${k} Tragseil${k>1?"e":""}`)));
+    const upd=()=>{
+      const L=+$("#fl").value, F=L/n; $("#flo").textContent=L+" N";
+      svg.innerHTML=""; sv("rect",{x:20,y:10,width:320,height:14,fill:"#777"},svg);
+      const ly=200, topY=60;
+      sv("circle",{cx:170,cy:topY,r:30,fill:"#ddd",stroke:"#111","stroke-width":3},svg); sv("line",{x1:170,y1:24,x2:170,y2:topY-30,stroke:"#555","stroke-width":4},svg);
+      const t2=sv("text",{x:206,y:topY-22,"font-size":12,"font-weight":800},svg); t2.textContent="Umlenkrolle (fest)";
+      let bx=170;
+      if(n===1){ bx=140; sv("line",{x1:140,y1:topY,x2:140,y2:ly+10,stroke:"#8b5a2b","stroke-width":4},svg); }
+      else { sv("circle",{cx:170,cy:ly-20,r:30,fill:"#bfe3ff",stroke:"#111","stroke-width":3},svg);
+        for(let i=0;i<n;i++){ const x=140+i*56/(n-1); sv("line",{x1:x,y1:topY,x2:x,y2:ly-20,stroke:"#8b5a2b","stroke-width":4},svg); }
+        const t=sv("text",{x:206,y:ly-14,"font-size":12,"font-weight":800},svg); t.textContent="lose Rolle"; }
+      const zx=290; sv("line",{x1:200,y1:topY,x2:zx,y2:topY+150,stroke:"#8b5a2b","stroke-width":4},svg);
+      sv("rect",{x:bx-30,y:ly+10,width:60,height:50,fill:"#5b7fd6",stroke:"#111","stroke-width":3},svg);
+      const lt=sv("text",{x:bx,y:ly+42,"text-anchor":"middle","font-size":14,"font-weight":800,fill:"#fff"},svg); lt.textContent=L+" N";
+      arrow(svg,zx,topY+150,zx,topY+150+Math.min(90,F*.12+10),"var(--push)",f0(F)+" N",{lx:zx+30,ly:topY+190});
+      $("#fout").innerHTML=`<div class="kv"><span>Tragseile:</span><b>${n}</b><span>nötige Kraft:</span><b style="font-size:22px;color:var(--push)">${f0(F)} N</b><span>Seil ziehen für 1 m Höhe:</span><b>${n} m</b></div>
+      <div class="feedback info">Die Last verteilt sich auf ${n} Tragseil${n>1?"e":""}: Kraft = Last : ${n}. ${n>1?`Du sparst Kraft, musst aber ${n}-mal so viel Seil ziehen.`:"Ohne lose Rolle sparst du keine Kraft."}</div>`;
+    };
+    $("#fl").oninput=upd; upd();
+  }
+  show();
+  quiz(m,"5.7","Check: Kraft sparen",[
+    {q:"Warum sind Rampen für Rollstuhlfahrende meistens lang und nicht sehr steil?",opts:["damit man weniger Kraft braucht","weil es schöner aussieht","damit man schneller ist","damit der Weg kürzer ist"],ok:0,why:"Je flacher die schiefe Ebene, desto kleiner die Hangabtriebskraft – man braucht weniger Kraft, aber einen längeren Weg."},
+    {q:"Eine Passstrasse führt in Kurven nach oben statt direkt. Warum?",opts:["Sie ist eine schiefe Ebene mit kleinerer Steigung – Autos brauchen weniger Kraft.","Damit man mehr sieht.","Weil der direkte Weg länger wäre.","Damit es mehr Reibung gibt."],ok:0,why:"Die Serpentinen machen die Steigung kleiner: weniger Kraft, dafür ein längerer Weg."},
+    {q:"Bei einer Beisszange liegen Kraftarm und Lastarm auf verschiedenen Seiten des Drehpunkts. Das ist ein …",opts:["einseitiger Hebel","zweiseitiger Hebel","Flaschenzug","schiefe Ebene"],ok:1,why:"Kraftarm und Lastarm auf zwei Seiten → zweiseitiger Hebel."},
+    {q:"Beim Nussknacker liegen Kraftarm und Lastarm auf derselben Seite. Das ist ein …",opts:["einseitiger Hebel","zweiseitiger Hebel","Kräfteparallelogramm","Kraftmesser"],ok:0,why:"Beide Arme auf derselben Seite des Drehpunkts → einseitiger Hebel."},
+    {q:"Ein einfacher Flaschenzug hat eine lose Rolle mit 2 Tragseilen. Die Last ist 600 N. Welche Kraft braucht es?",opts:["600 N","300 N","1200 N","200 N"],ok:1,why:"Die Last verteilt sich auf 2 Tragseile: 600 N : 2 = 300 N."},
+    {q:"Was ist der «Preis» für die gesparte Kraft beim Flaschenzug?",opts:["Man muss mehr Seil ziehen (längerer Weg).","Die Last wird schwerer.","Man braucht mehr Zeit zum Denken.","Es gibt keinen Preis."],ok:0,why:"Bei 2 Tragseilen braucht es halb so viel Kraft, aber man zieht doppelt so viel Seil."},
+    {q:"Welcher Teil eines Flaschenzugs ist fest an der Decke und ändert nur die Seilrichtung?",opts:["die lose Rolle","die Umlenkrolle","das Tragseil","die Last"],ok:1,why:"Die Umlenkrolle ist fest montiert und lenkt das Seil um."},
+    {q:"Zusatz Hebelgesetz: Last 200 N, Lastarm 20 cm, Kraftarm 80 cm. Nötige Kraft?",opts:["800 N","200 N","50 N","20 N"],ok:2,why:"F · 80 cm = 200 N · 20 cm → F = 4000 : 80 = 50 N."}
+  ],{max:7});
+};
+
+/* ============ 5.8 ENERGIE UND ARBEIT ============ */
+MODS["5.8"]=m=>{
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Arbeit rechnen: W = F · s</h2><p class="hint">Arbeit wird verrichtet, wenn eine Kraft <strong>entlang des Wegs</strong> wirkt. Beispiel: Eine 100-g-Tafel Schokolade (1 N) 1 m hochheben = 1 J.</p>`;
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const svg=sv("svg",{viewBox:"0 0 300 300",class:"stage"}); g.appendChild(svg); const side=el("div"); g.appendChild(side);
+  side.innerHTML=`<div class="ctrl"><label for="wm">Masse <output id="wmo"></output></label><input type="range" id="wm" min="0.1" max="20" step="0.1" value="0.1"></div>
+  <div class="ctrl"><label for="wh">Höhe <output id="who"></output></label><input type="range" id="wh" min="0" max="3" step="0.1" value="1"></div><div id="wout"></div>`;
+  const upd=()=>{ const mm=+$("#wm").value, h=+$("#wh").value, F=mm*10, W=F*h;
+    $("#wmo").textContent=f1(mm)+" kg"; $("#who").textContent=f1(h)+" m";
+    svg.innerHTML=""; sv("line",{x1:0,y1:270,x2:300,y2:270,stroke:"#111","stroke-width":3},svg);
+    for(let i=0;i<=3;i++){ sv("line",{x1:40,y1:270-i*80,x2:60,y2:270-i*80,stroke:"#111","stroke-width":2},svg); const t=sv("text",{x:34,y:275-i*80,"text-anchor":"end","font-size":12},svg); t.textContent=i+" m"; }
+    const y=270-h*80; sv("rect",{x:130,y:y-36,width:60,height:36,fill:"#7a4a2a",stroke:"#111","stroke-width":3},svg);
+    const t=sv("text",{x:160,y:y-13,"text-anchor":"middle","font-size":12,"font-weight":800,fill:"#fff"},svg); t.textContent=f1(mm)+" kg";
+    if(h>0){ sv("line",{x1:220,y1:270,x2:220,y2:y,stroke:"#888","stroke-width":2,"stroke-dasharray":"5 4"},svg); const s=sv("text",{x:230,y:(270+y)/2,"font-size":14,"font-weight":800},svg); s.textContent="s = "+f1(h)+" m"; }
+    arrow(svg,200,y-18,200,y-18-Math.min(90,20+F*.4),"var(--push)","F",{lx:214,ly:y-40});
+    $("#wout").innerHTML=`<div class="kv"><span>Kraft F (= Gewichtskraft):</span><b>${f1(F)} N</b><span>Weg s:</span><b>${f1(h)} m</b><span>Hubarbeit W = F · s:</span><b style="font-size:22px">${f1(W)} J</b></div><div class="feedback info">Die Lageenergie der Kiste nimmt um genau ${f1(W)} J zu.${h===0?" Ohne Weg keine Arbeit – auch wenn du dich anstrengst!":""}</div>`; };
+  side.querySelectorAll("input").forEach(i=>i.oninput=upd); upd();
+  const A=["Hubarbeit","Beschleunigungsarbeit","Spannarbeit","keine Arbeit"];
+  quiz(m,"5.8","Check: Arbeit oder keine Arbeit?",[
+    {emo:"🧳⬆️",q:"Du trägst einen Koffer die Treppe hoch.",opts:A,ok:0,why:"Die Kraft wirkt nach oben, der Koffer bewegt sich nach oben: Hubarbeit. Seine Lageenergie nimmt zu."},
+    {emo:"🛍️🚶",q:"Paul trägt die Einkaufstasche auf ebenem Weg nach Hause.",opts:A,ok:3,why:"Die Kraft wirkt nach oben, die Bewegung geht waagrecht – senkrecht zueinander. An der Tasche wird keine Arbeit verrichtet, ihre Energie ändert sich nicht."},
+    {emo:"🚵",q:"Du trittst stark in die Pedale, um schneller zu werden.",opts:A,ok:1,why:"Du wirst schneller: Beschleunigungsarbeit. Die Bewegungsenergie nimmt zu."},
+    {emo:"🤸",q:"Du springst ins Trampolin, die Federn werden gedehnt.",opts:A,ok:2,why:"Die Federn werden gedehnt: Spannarbeit. Das Trampolin erhält Spannenergie."},
+    {emo:"🏹",q:"Die Bogenschützin zieht die Sehne nach hinten.",opts:A,ok:2,why:"Die Sehne wird gespannt: Spannarbeit am System «Bogen und Sehne»."},
+    {emo:"🧱",q:"Du drückst mit aller Kraft gegen eine Hauswand. Sie bewegt sich nicht.",opts:A,ok:3,why:"Ohne Weg keine Arbeit – auch wenn du dich anstrengst. Nicht jede Anstrengung ist Arbeit."},
+    {emo:"🏋️",q:"Ein Gewichtheber hält die Hantel ruhig über dem Kopf.",opts:A,ok:3,why:"Die Hantel bewegt sich nicht – kein Weg, also keine Arbeit an der Hantel."},
+    {emo:"🛒",q:"Du stösst einen stehenden Einkaufswagen an, er rollt los.",opts:A,ok:1,why:"Der Wagen wird schneller: Beschleunigungsarbeit."},
+    {emo:"📚",q:"Du hebst einen Bücherstapel vom Boden aufs Pult.",opts:A,ok:0,why:"Hochheben = Hubarbeit."},
+    {q:"Welche Einheit haben Arbeit und Energie?",opts:["Watt","Newton","Joule","Kilogramm"],ok:2,why:"Arbeit und Energie werden in Joule (J) angegeben. 1 J = 1 Nm."},
+    {q:"Was ist der Unterschied zwischen Energie und Arbeit?",opts:["Kein Unterschied.","Energie beschreibt einen Zustand, Arbeit ist der Vorgang der Energieübertragung.","Arbeit ist ein Zustand, Energie ein Vorgang.","Arbeit hat keine Einheit."],ok:1,why:"Energie ist im System gespeichert (Zustand). Arbeit ist der Vorgang, bei dem Energie übertragen wird."},
+    {q:"Du hebst eine 2-kg-Kiste (20 N) 1.5 m hoch. Wie gross ist die Hubarbeit?",opts:["13.3 J","21.5 J","30 J","3 J"],ok:2,why:"W = F · s = 20 N · 1.5 m = 30 J."}
+  ],{max:9});
+};
+
+/* ============ 5.9 LEISTUNG ============ */
+MODS["5.9"]=m=>{
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h2>Leistung beim Treppensteigen (AM 5.15)</h2><p class="hint">Miss die Höhe der Treppe und stoppe die Zeit. Gib deine Werte ein (die Masse darfst du schätzen).</p>`;
+  const g=el("div",{class:"grid2"}); p.appendChild(g);
+  const left=el("div"); g.appendChild(left); const right=el("div"); g.appendChild(right);
+  left.innerHTML=`<div class="ctrl"><label for="pm">Masse (kg)</label><input type="number" id="pm" min="20" max="150" step="1" value="50" inputmode="decimal"></div>
+  <div class="ctrl"><label for="ph">Höhe der Treppe (m)</label><input type="number" id="ph" min="0.5" max="50" step="0.1" value="6" inputmode="decimal"></div>
+  <div class="ctrl"><label for="pt">Zeit (s)</label><input type="number" id="pt" min="0.5" max="600" step="0.1" value="10" inputmode="decimal"></div>
+  <div id="pout"></div>`;
+  const REF=[["⌚ Quarzuhr",0.0000023],["💡 LED-Lampe",8],["❤️ Herz",15],["🧠 Gehirn",20],["🚶 Treppe langsam",100],["🏃 Treppe schnell",900],["🧺 Waschmaschine",2000],["🚛 LKW-Motor",400000]];
+  const svg=sv("svg",{viewBox:"0 0 420 330",class:"stage"}); right.appendChild(svg);
+  right.appendChild(el("p",{class:"hint"},"Logarithmische Skala: Jeder Strich nach rechts = 10-mal mehr Leistung."));
+  const upd=()=>{
+    const mm=+$("#pm").value||0, h=+$("#ph").value||0, t=+$("#pt").value||0;
+    const W=mm*10*h, P=t>0?W/t:0;
+    $("#pout").innerHTML=`<div class="qbox"><div>gegeben: m = ${f1(mm)} kg, h = ${f1(h)} m, t = ${f1(t)} s</div>
+      <div>F<sub>G</sub> = m · g = ${f1(mm)} kg · 10 N/kg = ${f0(mm*10)} N</div><div>W = F · s = ${f0(mm*10)} N · ${f1(h)} m = <strong>${f0(W)} J</strong></div>
+      <div>P = W / t = ${f0(W)} J / ${f1(t)} s = <strong class="big">${f0(P)} W</strong></div></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="pn" placeholder="Spitzname (optional)" maxlength="18" style="flex:1"><button class="btn" id="padd">In Rangliste ➕</button></div>`;
+    $("#padd").onclick=()=>{ if(!(P>0)) return toast("Bitte gültige Werte eingeben."); S.rang.push({n:($("#pn").value||"Anonym").slice(0,18),P:Math.round(P),t}); save(); rang(); toast("Eingetragen ✓"); };
+    svg.innerHTML=""; const items=REF.concat([["⭐ Du",P]]).filter(x=>x[1]>0).sort((a,b)=>a[1]-b[1]);
+    const lo=-6,hi=6,x0=130,w=270,lx=v=>x0+w*(Math.log10(v)-lo)/(hi-lo);
+    for(let e=lo;e<=hi;e+=2){ const x=lx(Math.pow(10,e)); sv("line",{x1:x,y1:8,x2:x,y2:318,stroke:"#d6e4f0"},svg); }
+    items.forEach((it,i)=>{ const y=14+i*34, you=it[0].startsWith("⭐");
+      const tt=sv("text",{x:x0-6,y:y+17,"text-anchor":"end","font-size":13,"font-weight":you?900:600},svg); tt.textContent=it[0];
+      sv("rect",{x:x0,y:y+4,width:Math.max(2,lx(it[1])-x0),height:18,fill:you?"#ff7a00":"#7ED957",stroke:"#111","stroke-width":2},svg);
+      const v=sv("text",{x:Math.min(415,lx(it[1])+4),y:y+18,"font-size":11,"font-weight":800,"text-anchor":lx(it[1])>360?"end":"start"},svg); v.textContent=it[1]<0.01?"0.0000023 W":f0(it[1])+" W"; });
+  };
+  left.querySelectorAll("input").forEach(i=>i.oninput=upd); upd();
+  const rp=el("div",{class:"panel"}); m.appendChild(rp);
+  const rang=()=>{ const r=S.rang.slice().sort((a,b)=>b.P-a.P);
+    rp.innerHTML=`<h2>🏆 Klassenrangliste</h2><p class="hint">Wird nur auf diesem Gerät gespeichert – ideal am Lehrer-iPad oder am Beamer. Keine echten Namen nötig.</p>`+
+    (r.length?`<table class="t"><thead><tr><th>#</th><th>Name</th><th>Zeit</th><th>Leistung</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${f1(x.t)} s</td><td><strong>${f0(x.P)} W</strong></td></tr>`).join("")}</tbody></table>`:`<div class="hint">Noch keine Einträge.</div>`);
+    if(r.length){ const b=el("button",{class:"btn small",style:"margin-top:10px"},"Rangliste löschen"); let arm=0; b.onclick=()=>{ if(Date.now()-arm<4000){ S.rang=[]; save(); rang(); } else { arm=Date.now(); toast("Nochmals tippen zum Löschen."); } }; rp.appendChild(b); } };
+  rang();
+  quiz(m,"5.9","Check: Leistung",[
+    {q:"Am Montag rennst du die Treppe in 20 s hoch, eine Woche später gehst du in 60 s. Die Arbeit ist beide Male 18 000 J. Was stimmt?",opts:["Die Leistung ist beide Male gleich.","Beim Rennen ist die Leistung grösser.","Beim Gehen ist die Leistung grösser.","Beim Rennen ist die Arbeit grösser."],ok:1,why:"Gleiche Arbeit in kürzerer Zeit → grössere Leistung: 18 000 J / 20 s = 900 W gegenüber 18 000 J / 60 s = 300 W."},
+    {q:"Berechne: 18 000 J in 60 s. Leistung?",opts:["300 W","1080 W","3 W","18 060 W"],ok:0,why:"P = W / t = 18 000 J / 60 s = 300 W."},
+    {q:"Welche Formel stimmt?",opts:["P = W · t","P = W / t","P = t / W","P = F / s"],ok:1,why:"Leistung = verrichtete Arbeit (oder umgewandelte Energie) geteilt durch die Zeit."},
+    {q:"In welcher Einheit gibt man die Leistung an?",opts:["Joule","Newton","Watt","Meter"],ok:2,why:"Watt (W), benannt nach James Watt. 1 W = 1 J/s."},
+    {q:"Achtung Falle: «W» kann zwei Dinge bedeuten. Welche?",opts:["Weg und Wasser","Formelzeichen für Arbeit und Einheit Watt","Watt und Wärme","Gewicht und Weite"],ok:1,why:"W ist das Formelzeichen der Arbeit (work) und das Zeichen der Einheit Watt. Aus dem Zusammenhang erkennst du, was gemeint ist."},
+    {q:"Ein Herz leistet etwa 15 W. Wie viel Arbeit verrichtet es in 10 s?",opts:["1.5 J","25 J","150 J","15 J"],ok:2,why:"W = P · t = 15 W · 10 s = 150 J."}
+  ]);
+};
+
+/* ============ SPEICHERSTAND ============ */
+const ALPH="0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const QIDS=["5.1","5.1b","5.2","5.3","5.4","5.5","5.6","5.7","5.8","5.9"];
+function makeCode(){ let n=0n; for(const id of QIDS){ const v=Math.round((S.best[id]||0)/10); n=n*11n+BigInt(v); } let s=""; do{ s=ALPH[Number(n%34n)]+s; n/=34n; }while(n>0n); const sum=[...s].reduce((a,c)=>a+ALPH.indexOf(c),0)%34; return "KL5-"+(s+ALPH[sum]).match(/.{1,4}/g).join("-"); }
+function readCode(c){ let s=c.toUpperCase().replace(/O/g,"0").replace(/I/g,"1").replace(/[^0-9A-Z]/g,""); if(!s.startsWith("KL5")) throw new Error("Der Code muss mit KL5 beginnen."); s=s.slice(3); const chk=s.slice(-1); s=s.slice(0,-1);
+  if(!s||ALPH[[...s].reduce((a,x)=>a+ALPH.indexOf(x),0)%34]!==chk) throw new Error("Tippfehler im Code?"); let n=0n; for(const x of s) n=n*34n+BigInt(ALPH.indexOf(x)); const out={}; for(let i=QIDS.length-1;i>=0;i--){ out[QIDS[i]]=Number(n%11n)*10; n/=11n; } if(n!==0n) throw new Error("Der Code passt nicht zu diesem Tool."); return out; }
+function renderStand(m){
+  const p=el("div",{class:"panel"}); m.appendChild(p);
+  p.innerHTML=`<h1>💾 Speicherstand</h1><p class="hint">Die Ergebnisse deiner Checks werden auf diesem Gerät gespeichert. Sichere sie mit dem Code oder als Datei.</p>
+   <table class="t"><thead><tr><th>Unterkapitel</th><th>bester Check</th></tr></thead><tbody>${CH.map(c=>`<tr><td><span class="tag" style="background:var(${c.c})">${c.id}</span>${esc(c.t)}</td><td>${bestOf(c.id)!=null?bestOf(c.id)+" %":"–"}</td></tr>`).join("")}</tbody></table>
+   <h3>A) Code</h3><div class="code" id="kc"></div><div class="row" style="margin-top:8px"><button class="btn small" id="kcopy">Code kopieren</button></div>
+   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="kin" placeholder="KL5-…" autocapitalize="characters" spellcheck="false"><button class="btn" id="kload">Laden</button></div>
+   <h3>B) Datei (JSON) – inkl. Rangliste</h3><div class="row"><button class="btn" id="jsave">⬇︎ Datei speichern</button><label class="btn" for="jf" style="display:inline-flex;align-items:center">⬆︎ Datei laden</label><input type="file" id="jf" accept=".json,application/json" class="hidden"></div>`;
+  $("#kc").textContent=makeCode();
+  $("#kcopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(makeCode()); toast("Code kopiert."); }catch(e){ toast("Bitte abschreiben."); } };
+  $("#kload").onclick=()=>{ try{ const b=readCode($("#kin").value); S.best=Object.assign(S.best,b); save(); toast("Geladen ✓"); route(); }catch(e){ toast(e.message); } };
+  $("#jsave").onclick=()=>{ const b=new Blob([JSON.stringify(Object.assign({app:"Kräfte-Labor NaTech 8 Kap. 5",gespeichert:new Date().toISOString()},S),null,1)],{type:"application/json"}); const a=el("a",{href:URL.createObjectURL(b),download:"Kraefte-Labor_Kap5_Speicherstand.json"}); document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500); };
+  $("#jf").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const s=JSON.parse(r.result); if(s.v!==1||typeof s.best!=="object") throw 0; S={v:1,best:s.best||{},rang:Array.isArray(s.rang)?s.rang:[]}; save(); toast("Datei geladen ✓"); route(); }catch(_){ toast("Keine gültige Speicherstand-Datei."); } }; r.readAsText(f); };
+}
+
+route();
+</script>
+</body>
+</html>
